@@ -1,0 +1,59 @@
+<dashboard version="1.1">
+  <label>SSH Log Analysis - Brute Force Detection</label>
+  <description>Training dashboard for synthetic SSH authentication logs. Change source filters if required.</description>
+  <row>
+    <panel>
+      <title>Total SSH Events</title>
+      <single>
+        <search>
+          <query>source="ssh_logs.json" sourcetype="_json" | stats count</query>
+        </search>
+      </single>
+    </panel>
+    <panel>
+      <title>Failed Logins</title>
+      <single>
+        <search>
+          <query>source="ssh_logs.json" sourcetype="_json" status="failed" | stats count</query>
+        </search>
+      </single>
+    </panel>
+    <panel>
+      <title>Successful Logins</title>
+      <single>
+        <search>
+          <query>source="ssh_logs.json" sourcetype="_json" status="success" | stats count</query>
+        </search>
+      </single>
+    </panel>
+  </row>
+  <row>
+    <panel>
+      <title>Top Failed Login Source IPs</title>
+      <table>
+        <search>
+          <query>source="ssh_logs.json" sourcetype="_json" status="failed" | stats count AS failed_attempts by id.orig_h | sort - failed_attempts</query>
+        </search>
+      </table>
+    </panel>
+    <panel>
+      <title>Brute Force Candidates (5+ failures)</title>
+      <table>
+        <search>
+          <query>source="ssh_logs.json" sourcetype="_json" status="failed" | stats count AS failed_attempts values(username) AS targeted_users by id.orig_h | where failed_attempts &gt;= 5 | sort - failed_attempts</query>
+        </search>
+      </table>
+    </panel>
+  </row>
+  <row>
+    <panel>
+      <title>Failed Logins Over Time</title>
+      <chart>
+        <search>
+          <query>source="ssh_logs.json" sourcetype="_json" status="failed" | timechart span=15m count AS failed_logins</query>
+        </search>
+        <option name="charting.chart">line</option>
+      </chart>
+    </panel>
+  </row>
+</dashboard>

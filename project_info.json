@@ -1,0 +1,8 @@
+{
+  "project": "SSH Log Analysis - Brute Force Attack Detection",
+  "platform": "Splunk",
+  "dataset_type": "synthetic training data",
+  "event_count": 100,
+  "threshold_failed_attempts_per_source_ip": 5,
+  "notes": "Documentation-only IP address ranges; not real attacker attribution."
+}

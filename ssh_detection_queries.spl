@@ -1,0 +1,31 @@
+# SSH Log Analysis – Splunk SPL searches
+# Adjust source/index filters to match the metadata shown in your Splunk events.
+
+# 1. Total SSH events
+source="ssh_logs.json" sourcetype="_json"
+| stats count AS total_events
+
+# 2. Failed and successful logins
+source="ssh_logs.json" sourcetype="_json"
+| stats count(eval(status="failed")) AS failed_logins
+        count(eval(status="success")) AS successful_logins
+
+# 3. Top failed-login source IPs
+source="ssh_logs.json" sourcetype="_json" status="failed"
+| stats count AS failed_attempts by id.orig_h
+| sort - failed_attempts
+
+# 4. Brute-force candidates (threshold: 5 failures)
+source="ssh_logs.json" sourcetype="_json" status="failed"
+| stats count AS failed_attempts values(username) AS targeted_users by id.orig_h
+| where failed_attempts >= 5
+| sort - failed_attempts
+
+# 5. Failed logins over time
+source="ssh_logs.json" sourcetype="_json" status="failed"
+| timechart span=15m count AS failed_logins
+
+# 6. Username targeting
+source="ssh_logs.json" sourcetype="_json" status="failed"
+| stats count AS attempts by username id.orig_h
+| sort - attempts
